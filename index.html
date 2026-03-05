@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Bac Info – TakiAcademy</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --card: #151828;
+    --border: #1f2540;
+    --accent-html: #e86c2c;
+    --accent-css: #4c9be8;
+    --accent-js: #f0c040;
+    --accent-php: #9b80d4;
+    --accent-sql: #3dba7e;
+    --text: #e8eaf6;
+    --muted: #6b7280;
+    --correct: #3dba7e;
+    --wrong: #e8445a;
+    --radius: 14px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Nunito',sans-serif; min-height:100vh; overflow-x:hidden; }
+
+  /* ── stars bg ── */
+  body::before {
+    content:''; position:fixed; inset:0; z-index:0;
+    background: radial-gradient(ellipse at 20% 30%, #1a1f40 0%, transparent 55%),
+                radial-gradient(ellipse at 80% 70%, #12182e 0%, transparent 55%);
+    pointer-events:none;
+  }
+
+  .wrapper { position:relative; z-index:1; max-width:780px; margin:0 auto; padding:32px 20px 60px; }
+
+  /* ── header ── */
+  header { text-align:center; margin-bottom:36px; }
+  header .badge { display:inline-block; font-family:'DM Mono',monospace; font-size:.7rem; letter-spacing:.15em; text-transform:uppercase; color:var(--accent-js); border:1px solid var(--accent-js); padding:4px 14px; border-radius:20px; margin-bottom:14px; opacity:.85; }
+  header h1 { font-family:'Syne',sans-serif; font-size:2.4rem; font-weight:800; line-height:1.15; }
+  header h1 span { background:linear-gradient(90deg,var(--accent-html),var(--accent-css),var(--accent-js)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  header p { margin-top:10px; color:var(--muted); font-size:.95rem; }
+
+  /* ── topic pills ── */
+  .topics { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:30px; }
+  .topic-pill { font-family:'DM Mono',monospace; font-size:.72rem; padding:5px 14px; border-radius:20px; font-weight:500; cursor:pointer; transition:all .2s; border:1.5px solid transparent; opacity:.6; }
+  .topic-pill.active { opacity:1; transform:scale(1.05); }
+  .topic-pill.all    { border-color:#fff3; color:#fff; }
+  .topic-pill.all.active { border-color:#fff; background:#fff1; }
+  .topic-pill.html   { border-color:var(--accent-html); color:var(--accent-html); }
+  .topic-pill.html.active { background:var(--accent-html)22; }
+  .topic-pill.css    { border-color:var(--accent-css);  color:var(--accent-css); }
+  .topic-pill.css.active  { background:var(--accent-css)22; }
+  .topic-pill.js     { border-color:var(--accent-js);   color:var(--accent-js); }
+  .topic-pill.js.active   { background:var(--accent-js)22; }
+  .topic-pill.php    { border-color:var(--accent-php);  color:var(--accent-php); }
+  .topic-pill.php.active  { background:var(--accent-php)22; }
+  .topic-pill.sql    { border-color:var(--accent-sql);  color:var(--accent-sql); }
+  .topic-pill.sql.active  { background:var(--accent-sql)22; }
+
+  /* ── progress ── */
+  .progress-bar { height:4px; background:var(--border); border-radius:4px; margin-bottom:28px; overflow:hidden; }
+  .progress-fill { height:100%; background:linear-gradient(90deg,var(--accent-html),var(--accent-css),var(--accent-js)); border-radius:4px; transition:width .4s ease; }
+  .progress-label { display:flex; justify-content:space-between; font-size:.78rem; color:var(--muted); margin-bottom:6px; }
+
+  /* ── question card ── */
+  .q-card {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:28px 28px 22px; margin-bottom:18px;
+    animation: slideIn .35s ease;
+  }
+  @keyframes slideIn { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:none} }
+  .q-meta { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .q-num  { font-family:'DM Mono',monospace; font-size:.7rem; color:var(--muted); }
+  .q-tag  { font-family:'DM Mono',monospace; font-size:.68rem; padding:3px 10px; border-radius:10px; font-weight:500; }
+  .q-tag.html { background:var(--accent-html)22; color:var(--accent-html); border:1px solid var(--accent-html)55; }
+  .q-tag.css  { background:var(--accent-css)22;  color:var(--accent-css);  border:1px solid var(--accent-css)55; }
+  .q-tag.js   { background:var(--accent-js)22;   color:var(--accent-js);   border:1px solid var(--accent-js)55; }
+  .q-tag.php  { background:var(--accent-php)22;  color:var(--accent-php);  border:1px solid var(--accent-php)55; }
+  .q-tag.sql  { background:var(--accent-sql)22;  color:var(--accent-sql);  border:1px solid var(--accent-sql)55; }
+  .q-text { font-size:1.05rem; font-weight:700; line-height:1.5; margin-bottom:18px; }
+  .q-text code { font-family:'DM Mono',monospace; background:#ffffff12; padding:2px 7px; border-radius:5px; font-size:.9em; }
+
+  /* ── options ── */
+  .options { display:grid; gap:10px; }
+  .opt {
+    display:flex; align-items:center; gap:12px;
+    background:#0d0f1a; border:1.5px solid var(--border); border-radius:10px;
+    padding:12px 16px; cursor:pointer; font-size:.95rem; font-weight:600;
+    transition:border-color .18s, background .18s, transform .1s;
+    user-select:none;
+  }
+  .opt:hover:not(.disabled) { border-color:#ffffff33; background:#ffffff08; transform:translateX(3px); }
+  .opt .opt-letter {
+    width:26px; height:26px; min-width:26px; border-radius:6px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'DM Mono',monospace; font-size:.78rem; font-weight:500;
+    background:#ffffff0d; color:var(--muted); transition:all .18s;
+  }
+  .opt.correct { border-color:var(--correct); background:#3dba7e15; }
+  .opt.correct .opt-letter { background:var(--correct); color:#fff; }
+  .opt.wrong   { border-color:var(--wrong); background:#e8445a15; }
+  .opt.wrong .opt-letter   { background:var(--wrong); color:#fff; }
+  .opt.disabled { cursor:default; }
+  .opt.show-correct { border-color:var(--correct)66; }
+
+  /* ── explanation ── */
+  .explanation {
+    margin-top:14px; padding:12px 16px; border-radius:9px;
+    background:#ffffff08; border-left:3px solid var(--correct);
+    font-size:.88rem; color:#a8b4d0; line-height:1.55;
+    display:none;
+  }
+  .explanation.show { display:block; animation:fadeIn .25s ease; }
+  .explanation.wrong-exp { border-color:var(--wrong); }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  /* ── nav ── */
+  .nav { display:flex; justify-content:space-between; align-items:center; margin-top:24px; gap:12px; }
+  .btn { font-family:'Syne',sans-serif; font-weight:700; font-size:.9rem; padding:11px 26px; border-radius:10px; border:none; cursor:pointer; transition:all .18s; }
+  .btn-prev { background:transparent; border:1.5px solid var(--border); color:var(--muted); }
+  .btn-prev:hover { border-color:#ffffff44; color:var(--text); }
+  .btn-next { background:linear-gradient(135deg,#4c9be8,#3dba7e); color:#fff; }
+  .btn-next:hover { transform:translateY(-2px); box-shadow:0 6px 20px #3dba7e44; }
+  .btn-next:disabled { background:var(--border); color:var(--muted); cursor:default; transform:none; box-shadow:none; }
+
+  /* ── score ── */
+  #score-screen { display:none; text-align:center; padding:48px 24px; }
+  #score-screen.show { display:block; animation:slideIn .4s ease; }
+  .score-circle { width:140px; height:140px; border-radius:50%; margin:0 auto 28px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:4px solid; position:relative; }
+  .score-num { font-family:'Syne',sans-serif; font-size:2.6rem; font-weight:800; line-height:1; }
+  .score-denom { font-family:'DM Mono',monospace; font-size:.8rem; color:var(--muted); }
+  .score-msg { font-family:'Syne',sans-serif; font-size:1.6rem; font-weight:800; margin-bottom:10px; }
+  .score-sub { color:var(--muted); font-size:.95rem; margin-bottom:32px; }
+  .score-breakdown { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-bottom:32px; }
+  .sc-pill { padding:8px 18px; border-radius:20px; font-size:.82rem; font-family:'DM Mono',monospace; }
+  .btn-restart { font-family:'Syne',sans-serif; font-size:1rem; font-weight:800; padding:14px 36px; border-radius:12px; border:none; cursor:pointer; background:linear-gradient(135deg,var(--accent-html),var(--accent-css)); color:#fff; transition:all .2s; }
+  .btn-restart:hover { transform:translateY(-3px); box-shadow:0 8px 24px #4c9be855; }
+
+  /* ── quiz container ── */
+  #quiz-screen { display:block; }
+
+  @media(max-width:480px) {
+    header h1 { font-size:1.8rem; }
+    .q-card { padding:20px 16px 16px; }
+    .btn { padding:10px 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <header>
+    <div class="badge">Bac Sciences de l'informatique · 2024-2025</div>
+    <h1>Quiz <span>HTML · CSS · JS · PHP · SQL</span></h1>
+    <p>Teste tes connaissances avant le bac 🎯</p>
+    <br>
+    <p> el ai bch ya54lna 5dmnaaa! </p>
+  </header>
+
+  <div class="topics" id="topics">
+    <div class="topic-pill all active" onclick="filterTopic('all',this)">Tout</div>
+    <div class="topic-pill html" onclick="filterTopic('html',this)">HTML5</div>
+    <div class="topic-pill css"  onclick="filterTopic('css',this)">CSS3</div>
+    <div class="topic-pill js"   onclick="filterTopic('js',this)">JavaScript</div>
+    <div class="topic-pill php"  onclick="filterTopic('php',this)">PHP</div>
+    <div class="topic-pill sql"  onclick="filterTopic('sql',this)">SQL</div>
+  </div>
+
+  <div id="quiz-screen">
+    <div class="progress-label">
+      <span id="q-counter">Question 1 / 30</span>
+      <span id="score-live">Score : 0</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+    <div id="q-area"></div>
+    <div class="nav">
+      <button class="btn btn-prev" id="btn-prev" onclick="prevQ()">← Précédent</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQ()" disabled>Suivant →</button>
+    </div>
+  </div>
+
+  <div id="score-screen">
+    <div class="score-circle" id="score-circle">
+      <div class="score-num" id="score-num">0</div>
+      <div class="score-denom" id="score-denom">/ 0</div>
+    </div>
+    <div class="score-msg" id="score-msg">Résultat</div>
+    <div class="score-sub" id="score-sub"></div>
+    <div class="score-breakdown" id="score-breakdown"></div>
+    <button class="btn-restart" onclick="restart()">🔁 Recommencer</button>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  // ── HTML ──
+  { topic:'html', q:"Quelle balise représente la racine d'un document HTML ?", opts:["&lt;body&gt;","&lt;html&gt;","&lt;head&gt;","&lt;root&gt;"], ans:1, exp:"La balise &lt;html&gt; est l'élément racine de tout document HTML." },
+  { topic:'html', q:"Quel attribut de &lt;meta&gt; définit le jeu de caractères ?", opts:["name","content","charset","type"], ans:2, exp:"L'attribut <code>charset</code> de &lt;meta&gt; définit l'encodage, ex: UTF-8." },
+  { topic:'html', q:"Quelle balise définit un pied de page dans la structure d'une page web ?", opts:["&lt;bottom&gt;","&lt;footer&gt;","&lt;section&gt;","&lt;nav&gt;"], ans:1, exp:"&lt;footer&gt; définit le pied de page d'un document ou d'une section." },
+  { topic:'html', q:"L'attribut <code>target=\"_blank\"</code> de &lt;a&gt; sert à :", opts:["Ouvrir le lien dans un nouvel onglet","Définir une cible de formulaire","Ouvrir le lien dans la même page","Désactiver le lien"], ans:0, exp:"<code>target=\"_blank\"</code> ouvre le lien dans un nouvel onglet." },
+  { topic:'html', q:"Quelle méthode HTTP doit être utilisée pour envoyer des données sensibles dans un formulaire ?", opts:["get","put","post","delete"], ans:2, exp:"La méthode POST envoie les données dans le corps de la requête HTTP, pas dans l'URL." },
+  { topic:'html', q:"Quelle balise permet d'intégrer un script JavaScript côté client ?", opts:["&lt;js&gt;","&lt;code&gt;","&lt;script&gt;","&lt;link&gt;"], ans:2, exp:"&lt;script&gt; avec l'attribut <code>src</code> ou du contenu inline intègre JS dans la page." },
+  { topic:'html', q:"Quel type d'input affiche une case à cocher ?", opts:["radio","button","text","checkbox"], ans:3, exp:"<code>type=\"checkbox\"</code> crée une case à cocher." },
+  { topic:'html', q:"Quelle balise définit une liste ordonnée ?", opts:["&lt;ul&gt;","&lt;li&gt;","&lt;ol&gt;","&lt;dl&gt;"], ans:2, exp:"&lt;ol&gt; (ordered list) crée une liste numérotée. Attributs : reversed, type, start." },
+  { topic:'html', q:"L'événement <code>onsubmit</code> se déclenche :", opts:["Au clic d'un bouton","Lorsqu'un formulaire est soumis","Lorsqu'un champ est modifié","Au chargement de la page"], ans:1, exp:"onsubmit se déclenche quand l'utilisateur soumet le formulaire." },
+  { topic:'html', q:"Quelle balise est utilisée pour regrouper des éléments de formulaire avec une légende ?", opts:["&lt;group&gt;","&lt;fieldset&gt;","&lt;section&gt;","&lt;form&gt;"], ans:1, exp:"&lt;fieldset&gt; regroupe des éléments de formulaire. &lt;legend&gt; en définit la légende." },
+  // ── CSS ──
+  { topic:'css', q:"Quel sélecteur CSS cible tous les éléments de la page ?", opts:[".all","#all","*","element"], ans:2, exp:"Le sélecteur universel <code>*</code> sélectionne tous les éléments HTML." },
+  { topic:'css', q:"Quelle propriété CSS définit la couleur du texte ?", opts:["text-color","font-color","background-color","color"], ans:3, exp:"La propriété <code>color</code> spécifie la couleur du texte d'un élément." },
+  { topic:'css', q:"Quelle propriété permet d'arrondir les coins d'un élément ?", opts:["border-style","border-radius","border-width","box-shadow"], ans:1, exp:"<code>border-radius</code> définit le rayon des coins arrondis d'un élément." },
+  { topic:'css', q:"La propriété <code>display: inline-block</code> :", opts:["Masque l'élément","Fait flotter l'élément","Combine comportement en ligne et de bloc","Définit une grille"], ans:2, exp:"<code>inline-block</code> : l'élément se comporte comme inline mais accepte width/height." },
+  { topic:'css', q:"Quelle propriété CSS applique une rotation à un élément ?", opts:["animation","transition","transform","filter"], ans:2, exp:"<code>transform: rotate()</code> applique une rotation 2D ou 3D à l'élément." },
+  { topic:'css', q:"Le pseudo-sélecteur <code>a:hover</code> cible :", opts:["Les liens visités","Les liens actifs","L'élément survolé par la souris","Les liens non visités"], ans:2, exp:"<code>:hover</code> cible l'élément au moment où le pointeur de la souris le survole." },
+  { topic:'css', q:"Quelle propriété CSS contrôle la transparence d'un élément ?", opts:["visibility","display","filter","opacity"], ans:3, exp:"<code>opacity</code> définit le niveau de transparence (0 = invisible, 1 = opaque)." },
+  { topic:'css', q:"Pour créer une animation CSS, quelle règle at-rule définit les états clés ?", opts:["@media","@import","@keyframes","@font-face"], ans:2, exp:"<code>@keyframes</code> spécifie les états clés d'une animation CSS." },
+  { topic:'css', q:"Quelle propriété définit la marge intérieure d'un élément ?", opts:["margin","border","padding","spacing"], ans:2, exp:"<code>padding</code> définit la marge intérieure (entre le contenu et la bordure)." },
+  { topic:'css', q:"Quelle valeur de <code>position</code> permet de fixer un élément par rapport à la fenêtre ?", opts:["absolute","relative","static","fixed"], ans:3, exp:"<code>position: fixed</code> fixe l'élément par rapport à la fenêtre du navigateur." },
+  // ── JS ──
+  { topic:'js', q:"Quelle méthode JS permet de sélectionner un élément par son identifiant ?", opts:["document.querySelector()","document.getElementById()","document.getElementsByName()","document.getElement()"], ans:1, exp:"<code>document.getElementById()</code> sélectionne un élément unique par son attribut id." },
+  { topic:'js', q:"Que retourne <code>isNaN('abc')</code> ?", opts:["false","0","NaN","true"], ans:3, exp:"<code>isNaN()</code> retourne true si l'argument n'est pas convertible en nombre." },
+  { topic:'js', q:"Quelle méthode affiche une boîte de dialogue avec une zone de saisie ?", opts:["alert()","confirm()","prompt()","Document.write()"], ans:2, exp:"<code>prompt()</code> affiche une boîte de dialogue avec une zone de saisie." },
+  { topic:'js', q:"Que fait <code>Math.random()</code> ?", opts:["Retourne un entier aléatoire","Retourne un réel aléatoire dans [0,1[","Retourne un réel aléatoire dans [0,1]","Retourne la racine carrée"], ans:1, exp:"<code>Math.random()</code> retourne un réel aléatoire dans l'intervalle [0, 1[." },
+  { topic:'js', q:"Quelle méthode supprime les espaces au début et à la fin d'une chaîne ?", opts:["ch.slice()","ch.replace()","ch.trim()","ch.split()"], ans:2, exp:"<code>ch.trim()</code> supprime tous les espaces existants au début et à la fin de ch." },
+  { topic:'js', q:"Comment accéder à l'indice de l'option sélectionnée dans une liste &lt;select&gt; ?", opts:["element.value","element.selectedOption","element.selectedIndex","element.index"], ans:2, exp:"La propriété <code>selectedIndex</code> retourne l'indice de l'option sélectionnée dans un &lt;select&gt;." },
+  // ── PHP ──
+  { topic:'php', q:"Quel opérateur PHP représente la concaténation de chaînes ?", opts:["+","&","||","."], ans:3, exp:"En PHP, l'opérateur <code>.</code> (point) est utilisé pour concaténer des chaînes." },
+  { topic:'php', q:"Quelle fonction PHP retourne la longueur d'une chaîne de caractères ?", opts:["length()","count()","strlen()","size()"], ans:2, exp:"<code>strlen()</code> retourne la longueur (nombre de caractères) d'une chaîne." },
+  { topic:'php', q:"Quelle superglobale PHP contient les données envoyées via un formulaire POST ?", opts:["$_GET","$_SESSION","$_POST","$_REQUEST"], ans:2, exp:"<code>$_POST</code> est un tableau associatif des valeurs passées via HTTP avec la méthode POST." },
+  { topic:'php', q:"Quelle fonction PHP envoie une requête SQL à la base de données ?", opts:["mysqli_connect()","mysqli_query()","mysqli_fetch_array()","mysqli_close()"], ans:1, exp:"<code>mysqli_query()</code> envoie une requête SQL à la base de données MySQL." },
+  { topic:'php', q:"Que fait <code>mysqli_num_rows()</code> ?", opts:["Retourne le nombre de colonnes","Ferme la connexion","Retourne le nombre de lignes dans un résultat de requête","Exécute une requête"], ans:2, exp:"<code>mysqli_num_rows()</code> retourne le nombre de lignes dans un résultat de requête SELECT." },
+  { topic:'php', q:"Quelle fonction PHP vérifie si une variable est définie ?", opts:["is_set()","defined()","isset()","exists()"], ans:2, exp:"<code>isset()</code> vérifie si une variable est définie et n'est pas NULL." },
+  // ── SQL ──
+  { topic:'sql', q:"Quelle clause SQL filtre les résultats d'une requête SELECT ?", opts:["ORDER BY","GROUP BY","HAVING","WHERE"], ans:3, exp:"<code>WHERE</code> filtre les lignes selon une condition avant le regroupement." },
+  { topic:'sql', q:"Quelle contrainte SQL interdit une valeur nulle dans une colonne ?", opts:["UNIQUE","DEFAULT","PRIMARY KEY","NOT NULL"], ans:3, exp:"<code>NOT NULL</code> interdit qu'une colonne contienne une valeur nulle." },
+  { topic:'sql', q:"Quelle fonction d'agrégation SQL retourne la moyenne ?", opts:["SUM()","COUNT()","AVG()","MAX()"], ans:2, exp:"<code>AVG()</code> calcule et retourne la moyenne des valeurs d'une colonne." },
+  { topic:'sql', q:"Comment supprimer complètement une table SQL ?", opts:["DELETE TABLE table1","REMOVE TABLE table1","ALTER TABLE table1 DROP","DROP TABLE table1"], ans:3, exp:"<code>DROP TABLE table1</code> supprime définitivement la table et toutes ses données." },
+  { topic:'sql', q:"Quelle commande ajoute une colonne à une table existante ?", opts:["INSERT INTO ... ADD","ALTER TABLE ... ADD colonne type","UPDATE TABLE ... ADD","CREATE TABLE ... ADD"], ans:1, exp:"<code>ALTER TABLE table1 ADD colonne type [contrainte]</code> ajoute une colonne." },
+  { topic:'sql', q:"L'opérateur SQL <code>LIKE</code> est utilisé pour :", opts:["Comparer deux valeurs exactes","Rechercher un motif / une valeur","Trier les résultats","Grouper les enregistrements"], ans:1, exp:"<code>LIKE</code> est utilisé pour la recherche de motif/valeur (ex: LIKE 'A%')." },
+  { topic:'sql', q:"Quelle clause SQL s'utilise avec GROUP BY pour filtrer les groupes ?", opts:["WHERE","FILTER","HAVING","ORDER BY"], ans:2, exp:"<code>HAVING</code> applique un filtre après le regroupement (GROUP BY), contrairement à WHERE." },
+  { topic:'sql', q:"Que fait <code>ON DELETE CASCADE</code> ?", opts:["Bloque la suppression","Met à jour la clé étrangère","Supprime automatiquement les enregistrements de la table fille","Désactive la contrainte"], ans:2, exp:"<code>ON DELETE CASCADE</code> supprime automatiquement les enregistrements liés dans la table fille." },
+];
+
+let questions = [...ALL_QUESTIONS];
+let current = 0;
+let answers = {}; // index → chosen option index
+let score = 0;
+let topicFilter = 'all';
+
+function filterTopic(t, el) {
+  topicFilter = t;
+  document.querySelectorAll('.topic-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  questions = t === 'all' ? [...ALL_QUESTIONS] : ALL_QUESTIONS.filter(q => q.topic === t);
+  current = 0; answers = {}; score = 0;
+  document.getElementById('score-screen').classList.remove('show');
+  document.getElementById('score-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQ();
+}
+
+function renderQ() {
+  if (questions.length === 0) { document.getElementById('q-area').innerHTML = '<p style="color:var(--muted);text-align:center;padding:40px">Aucune question disponible.</p>'; return; }
+  const q = questions[current];
+  const total = questions.length;
+  document.getElementById('q-counter').textContent = `Question ${current+1} / ${total}`;
+  document.getElementById('score-live').textContent = `Score : ${score}`;
+  document.getElementById('prog').style.width = `${((current)/total)*100}%`;
+  const answered = answers[current] !== undefined;
+  document.getElementById('btn-next').disabled = !answered;
+
+  const optsHtml = q.opts.map((o,i) => {
+    let cls = 'opt';
+    if (answered) {
+      cls += ' disabled';
+      if (i === q.ans) cls += ' correct';
+      else if (i === answers[current] && i !== q.ans) cls += ' wrong';
+    }
+    return `<div class="${cls}" onclick="choose(${i})">
+      <div class="opt-letter">${String.fromCharCode(65+i)}</div>
+      <span>${o}</span>
+    </div>`;
+  }).join('');
+
+  const expCls = answered ? `explanation show${answers[current]!==q.ans?' wrong-exp':''}` : 'explanation';
+  document.getElementById('q-area').innerHTML = `
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="q-num">Q${current+1}</span>
+        <span class="q-tag ${q.topic}">${q.topic.toUpperCase()}</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">${optsHtml}</div>
+      <div class="${expCls}">💡 ${q.exp}</div>
+    </div>`;
+}
+
+function choose(i) {
+  if (answers[current] !== undefined) return;
+  const q = questions[current];
+  answers[current] = i;
+  if (i === q.ans) score++;
+  renderQ();
+}
+
+function nextQ() {
+  if (current < questions.length - 1) { current++; renderQ(); }
+  else showScore();
+}
+
+function prevQ() {
+  if (current > 0) { current--; renderQ(); }
+}
+
+function showScore() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  const s = document.getElementById('score-screen');
+  s.style.display = 'block';
+  setTimeout(()=>s.classList.add('show'),10);
+  const total = questions.length;
+  const pct = Math.round((score/total)*100);
+  const circle = document.getElementById('score-circle');
+  let col = score/total >= .8 ? 'var(--correct)' : score/total >= .5 ? 'var(--accent-js)' : 'var(--wrong)';
+  circle.style.borderColor = col;
+  document.getElementById('score-num').style.color = col;
+  document.getElementById('score-num').textContent = score;
+  document.getElementById('score-denom').textContent = `/ ${total}`;
+  const msgs = [[.9,'🏆 Excellent ! Tu es prêt(e) !'],[.7,'👍 Très bien ! Encore un peu de révision.'],[.5,'📚 Pas mal ! Revois les points faibles.'],[0,'💪 Continue à réviser, tu vas y arriver !']];
+  const [,msg] = msgs.find(([t])=>pct/100>=t);
+  document.getElementById('score-msg').textContent = msg;
+  document.getElementById('score-sub').textContent = `${score} bonne${score>1?'s':''} réponse${score>1?'s':''} sur ${total} — ${pct}%`;
+
+  // breakdown by topic
+  const topics = ['html','css','js','php','sql'];
+  const colors = {html:'var(--accent-html)',css:'var(--accent-css)',js:'var(--accent-js)',php:'var(--accent-php)',sql:'var(--accent-sql)'};
+  let bd = '';
+  topics.forEach(t=>{
+    const qs = questions.filter(q=>q.topic===t);
+    if (!qs.length) return;
+    const correct = qs.filter((q,idx)=>{
+      const origIdx = questions.indexOf(q);
+      return answers[origIdx]===q.ans;
+    }).length;
+    bd += `<div class="sc-pill" style="background:${colors[t]}22;border:1px solid ${colors[t]}55;color:${colors[t]}">${t.toUpperCase()} : ${correct}/${qs.length}</div>`;
+  });
+  document.getElementById('score-breakdown').innerHTML = bd;
+}
+
+function restart() {
+  current = 0; answers = {}; score = 0;
+  document.getElementById('score-screen').classList.remove('show');
+  document.getElementById('score-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  questions = topicFilter==='all'?[...ALL_QUESTIONS]:ALL_QUESTIONS.filter(q=>q.topic===topicFilter);
+  // shuffle
+  for(let i=questions.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[questions[i],questions[j]]=[questions[j],questions[i]];}
+  renderQ();
+}
+
+// init
+renderQ();
+</script>
+</body>
+</html>
